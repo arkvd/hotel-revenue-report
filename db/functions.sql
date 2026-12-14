@@ -45,3 +45,37 @@ AS $$
   ORDER BY lost_revenue DESC;
 $$ LANGUAGE SQL;
 SELECT * FROM get_monthly_lost_revenue(2016);
+
+
+CREATE OR REPLACE FUNCTION get_data_quality()
+RETURNS TABLE(metric text, total_count int)
+AS $$
+  SELECT
+    'ADR Negative' as metric,
+    count(*) as total_count
+  FROM bookings
+  WHERE adr < 0.0
+  UNION ALL
+  SELECT
+    'ADR Zero' as metric,
+    count(*) as total_count
+  FROM bookings
+  WHERE adr = 0.0
+  UNION ALL
+  SELECT
+    'Children missing',
+    count(*) as total_count
+  FROM bookings
+  WHERE children IS NULL
+  UNION ALL
+  SELECT
+    'Raw rows',
+    count(*) as total_count
+  FROM raw_bookings
+  UNION ALL
+  SELECT
+    'Clean rows',
+    count(*) as total_count
+  FROM bookings
+$$ LANGUAGE SQL;
+SELECT * FROM get_data_quality();
