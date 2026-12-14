@@ -1,18 +1,18 @@
 SELECT
   hotel,
-  ROUND((COUNT(is_canceled) FILTER (WHERE is_canceled = '1') / COUNT(*)::NUMERIC) * 100, 1) as cancel_rate
-FROM raw_bookings
+  ROUND((COUNT(is_canceled) FILTER (WHERE is_canceled = true) / COUNT(*)::NUMERIC) * 100, 1) as cancel_rate
+FROM bookings
 GROUP BY hotel;
 
 SELECT
     CASE
-        WHEN adr::DECIMAL < 0.0 THEN 'negative'
-        WHEN adr::DECIMAL = 0.0 THEN 'zero'
-        WHEN adr::DECIMAL > 0.0 THEN 'positive'
+        WHEN adr < 0.0 THEN 'negative'
+        WHEN adr = 0.0 THEN 'zero'
+        WHEN adr > 0.0 THEN 'positive'
         ELSE 'null'
     END AS status,
     COUNT(*) AS total_count
-FROM raw_bookings
+FROM bookings
 GROUP BY status;
 
 SELECT
