@@ -19,15 +19,22 @@ async function getMonthlyLostRevenue(year: number) {
   return response.rows;
 }
 
+async function getDataQuality() {
+  const text = "SELECT * FROM get_data_quality()";
+  const response = await db.query(text);
+  return response.rows;
+}
+
 const chosenYear = 2016;
 const responses = await Promise.all([
   getCancellationRate(),
   getMonthlyRoomRevenue(chosenYear),
   getMonthlyLostRevenue(chosenYear),
+  getDataQuality(),
 ]);
 db.end();
 
-const [cancelRates, monthlyRevenue, lostRevenue] = responses;
+const [cancelRates, monthlyRevenue, lostRevenue, dataQuality] = responses;
 
 const byCancel = [...cancelRates].sort(
   (a, b) => Number(b.cancel_rate) - Number(a.cancel_rate),
@@ -49,6 +56,16 @@ const byLostShare = [...lostRevenue].sort(
   (a, b) => Number(b.lost_vs_earned_pct) - Number(a.lost_vs_earned_pct),
 );
 const [topShare, secondShare] = byLostShare;
+
+function getCount(rowName: string) {
+  const result = dataQuality.find((data) => data["metric"] === rowName);
+  return result["total_count"];
+}
+const cleanRows = getCount("Clean rows");
+const rawRows = getCount("Raw rows");
+const missingRows = getCount("Children missing");
+const negativeRows = getCount("ADR Negative");
+const zeroRows = getCount("ADR Zero");
 
 function renderTable(rows: Record<string, unknown>[]) {
   if (rows.length === 0) return "<p>No data</p>";
@@ -120,6 +137,17 @@ const html = `
       <p class="note">
         ${mostLost.month} loses the most money to cancellations, but ${topShare.month} (${topShare.lost_vs_earned_pct}%) and ${secondShare.month} (${secondShare.lost_vs_earned_pct}%) lose the biggest share of what they earn. Stricter cancellation terms in the off-season could protect more revenue than in the summer.
       </p>
+
+      <h2>Data quality</h2>
+      <div class="note">
+        <ul>
+          <li>${cleanRows === rawRows ? `All ${cleanRows} rows from the CSV are in the cleaned table. Row counts match before and after cleaning.` : `Row counts don't match: ${rawRows} raw vs ${cleanRows} clean. Check the cleaning step before trusting these numbers.`}</li>
+          <li>${missingRows} bookings had "NA" for children. They are stored as missing (NULL).</li>
+          <li>${negativeRows} booking has a negative daily rate, and ${zeroRows} bookings have a rate of 0. The zeros could be free stays or missing prices; the data doesn't say which. They are kept, and they add nothing to revenue.</li>
+          <li>The data runs from July 2015 to August 2017, so only 2016 has all 12 months. Monthly comparisons use 2016 only.</li>
+          <li>Room revenue = daily rate × nights stayed. It doesn't include other guest spending, like food or parking.</li>
+        </ul>
+      </div>
 
     </body>
   </html>

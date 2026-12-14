@@ -69,5 +69,16 @@
         August loses the most money to cancellations, but October (71.6%) and December (71.3%) lose the biggest share of what they earn. Stricter cancellation terms in the off-season could protect more revenue than in the summer.
       </p>
 
+      <h2>Data quality</h2>
+      <div class="note">
+        <ul>
+          <li>All 119390 rows from the CSV are in the cleaned table. Row counts match before and after cleaning.</li>
+          <li>4 bookings had "NA" for children. They are stored as missing (NULL).</li>
+          <li>1 booking has a negative daily rate, and 1959 bookings have a rate of 0. The zeros could be free stays or missing prices; the data doesn't say which. They are kept, and they add nothing to revenue.</li>
+          <li>The data runs from July 2015 to August 2017, so only 2016 has all 12 months. Monthly comparisons use 2016 only.</li>
+          <li>Room revenue = daily rate × nights stayed. It doesn't include other guest spending, like food or parking.</li>
+        </ul>
+      </div>
+
     </body>
   </html>
