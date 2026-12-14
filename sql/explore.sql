@@ -16,9 +16,9 @@ FROM bookings
 GROUP BY status;
 
 SELECT
- arrival_date_year,
- arrival_date_month,
- SUM(adr * (stays_in_weekend_nights + stays_in_week_nights)) as room_revenue
+ arrival_date_year AS year,
+ arrival_date_month AS month,
+ SUM(adr * (stays_in_weekend_nights + stays_in_week_nights)) AS room_revenue
 FROM bookings
 WHERE is_canceled = false AND arrival_date_year = 2016
 GROUP BY arrival_date_year, arrival_date_month
