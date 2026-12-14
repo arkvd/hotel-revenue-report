@@ -1,5 +1,5 @@
 import pg from "pg";
-import { DATABASE } from "./env.js";
+import { DATABASE } from "./env.ts";
 
 const { Pool } = pg;
 
