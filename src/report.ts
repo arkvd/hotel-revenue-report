@@ -67,7 +67,20 @@ const missingRows = getCount("Children missing");
 const negativeRows = getCount("ADR Negative");
 const zeroRows = getCount("ADR Zero");
 
-function renderTable(rows: Record<string, unknown>[]) {
+function formatData(key: string, value: string) {
+  if (key == "cancel_rate" || key == "lost_vs_earned_pct") {
+    return `${value}%`;
+  } else if (Number(value)) {
+    const eur = new Intl.NumberFormat("en-CA", {
+      style: "currency",
+      currency: "EUR",
+    });
+    return eur.format(Number(value));
+  }
+  return value;
+}
+
+function renderTable(rows: Record<string, string>[]) {
   if (rows.length === 0) return "<p>No data</p>";
   const headers = Object.keys(rows[0]!);
 
@@ -79,8 +92,8 @@ function renderTable(rows: Record<string, unknown>[]) {
       ${rows
         .map(
           (row) =>
-            `<tr>${Object.values(row)
-              .map((value) => `<td>${value}</td>`)
+            `<tr>${Object.entries(row)
+              .map(([key, value]) => `<td>${formatData(key, value)}</td>`)
               .join("")}</tr>`,
         )
         .join("")}
