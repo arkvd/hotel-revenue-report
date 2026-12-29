@@ -1,4 +1,5 @@
 import { db } from "./config/db.ts";
+import { panelHtml, panelScript, panelStyles } from "./panel.ts";
 import * as fs from "fs";
 
 async function getCancellationRate() {
@@ -124,6 +125,7 @@ const html = `
         th { background: #f6f8fa; font-weight: 600; }
         td { font-variant-numeric: tabular-nums; }
         .note { background: #f6f8fa; border-left: 4px solid #8c959f; padding: 12px 16px; margin: 24px 0; }
+${panelStyles}
       </style>
     </head>
     <body>
@@ -132,7 +134,7 @@ const html = `
         Two hotels in Portugal (City and Resort), bookings from July 2015 to August 2017.
         Monthly figures use ${chosenYear}, the only full year in the data. Amounts in euros.
       </p>
-
+${panelHtml}
       <h2>Cancellation Rate Per Hotel</h2>
       ${renderTable(cancelRates)}
       <p class="note">
@@ -161,7 +163,7 @@ const html = `
           <li>Room revenue = daily rate × nights stayed. It doesn't include other guest spending, like food or parking.</li>
         </ul>
       </div>
-
+${panelScript}
     </body>
   </html>
 `;
