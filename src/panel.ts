@@ -1,4 +1,4 @@
-const ASK_API_URL = "https://YOUR-ASK-SQL-DOMAIN/api/ask";
+const ASK_API_URL = "https://ask-sql-iota.vercel.app/api/ask";
 
 const EXAMPLES = [
   "What are the top 5 countries by bookings?",
