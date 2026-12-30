@@ -2,7 +2,7 @@ const ASK_API_URL = "https://ask-sql-iota.vercel.app/api/ask";
 
 const EXAMPLES = [
   "What are the top 5 countries by bookings?",
-  "Which deposit type gets cancelled the most?",
+  "What is the cancellation rate in percent for each deposit type?",
   "How many bookings were there each month in 2016?",
 ];
 
